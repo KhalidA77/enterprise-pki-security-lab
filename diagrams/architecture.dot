@@ -1,0 +1,24 @@
+digraph PKI {
+ graph [bgcolor="#f6f8fa", pad="0.35", nodesep="0.45", ranksep="0.6", fontname="DejaVu Sans", labelloc=t, label="PKI & Secure Communications | Two-VM lab", fontsize=20, splines=polyline];
+ node [shape=box, style="rounded,filled", fontname="DejaVu Sans", fontsize=12, margin="0.18,0.12", color="#b6c6db", fillcolor="#ffffff", fontcolor="#172b4d"];
+ edge [fontname="DejaVu Sans", color="#526d92", fontcolor="#344965", fontsize=10, arrowsize=.7];
+ subgraph cluster_server {
+  label="PKI-LAB  |  Ubuntu Server 24.04 LTS"; color="#7292b8"; style="rounded,filled"; fillcolor="#e8eff8"; fontname="DejaVu Sans"; fontsize=14;
+  ca [label="HTTPS Root CA\nRSA 4096 • X.509",fillcolor="#ffffff"];
+  sshca [label="SSH User CA\nEd25519 • OpenSSH",fillcolor="#ffffff"];
+  web [label="Apache HTTPS\nTLS 1.2 / 1.3  |  443",fillcolor="#d9f2e4",color="#5b9e79"];
+  ssh [label="OpenSSH Server\nCA-signed user certificates  |  22",fillcolor="#d9f2e4",color="#5b9e79"];
+  {rank=same; ca; sshca}
+  {rank=same; web; ssh}
+  ca -> web [label="Signs server certificate"];
+  sshca -> ssh [label="CA public-key trust"];
+ }
+ subgraph cluster_client {
+  label="PKI-CLIENT  |  Ubuntu Server 24.04 LTS"; color="#7292b8"; style="rounded,filled"; fillcolor="#e8eff8"; fontname="DejaVu Sans"; fontsize=14;
+  curl [label="HTTPS client (curl)\nVerified public root certificate"];
+  sshclient [label="SSH client\nLocal private key + signed certificate"];
+  {rank=same; curl; sshclient}
+ }
+ web -> curl [dir=both,label="Validated HTTPS"];
+ ssh -> sshclient [dir=both,label="Certificate-authenticated SSH"];
+}
